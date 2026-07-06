@@ -1,0 +1,36 @@
+name: smart-reminder
+description: >
+  Decides whether a request sounds urgent using Apple's on-device Foundation
+  Models, then creates a reminder due today (urgent) or in three days (routine).
+  Demonstrates branch routing that converges back into a shared final step.
+steps:
+  - id: classify
+    type: branch
+    backend: afm
+    prompt: >
+      A user asked to be reminded to: "renew the car registration before it expires next week".
+      Does this sound urgent (needs attention today) or routine (can wait a few days)?
+      Reply with exactly one word: urgent or routine.
+    routes:
+      urgent: remind_today
+      routine: remind_later
+    default: remind_later
+
+  - id: remind_today
+    type: tool
+    tool: create_reminder
+    args:
+      title: "Renew car registration (flagged urgent by orchard)"
+      due_date: "today"
+
+  - id: remind_later
+    type: tool
+    tool: create_reminder
+    args:
+      title: "Renew car registration (flagged routine by orchard)"
+      due_date: "07/11/2026"
+
+  - id: confirm
+    type: llm
+    backend: mlx
+    prompt: "Say 'reminder created' and nothing else."
