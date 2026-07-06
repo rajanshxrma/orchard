@@ -1,0 +1,27 @@
+name: file-summary-email
+description: >
+  Finds a file, summarizes it on the fast local MLX model, then drafts an email
+  with the summary using Apple's on-device Foundation Models for the tool call.
+  Demonstrates tool -> llm -> tool with hybrid backend routing.
+steps:
+  - id: find_file
+    type: tool
+    tool: search_files
+    args:
+      query: "resume"
+      limit: 1
+
+  - id: summarize
+    type: llm
+    backend: mlx
+    prompt: |
+      Given this file path: {{ find_file }}
+      Write a one-sentence guess at what this file contains, based only on its name and location.
+
+  - id: draft
+    type: tool
+    tool: draft_email
+    args:
+      to: "you@example.com"
+      subject: "orchard workflow: file summary"
+      body: "{{ summarize }}"

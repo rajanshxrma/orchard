@@ -1,0 +1,24 @@
+name: batch-file-labeler
+description: >
+  Finds files matching a query, then fans out over the results labeling each
+  one's likely file type on the fast local MLX model. Demonstrates the map
+  step and its per-item templating.
+steps:
+  - id: find_files
+    type: tool
+    tool: search_files
+    args:
+      query: "resume"
+      limit: 5
+
+  - id: label_each
+    type: map
+    over: "{{ find_files }}"
+    item_var: file
+    steps:
+      - id: label
+        type: llm
+        backend: mlx
+        prompt: |
+          Given this file path: {{ file }}
+          Reply with exactly one word describing its likely file type (e.g. pdf, image, text, markdown).

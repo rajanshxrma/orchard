@@ -1,0 +1,28 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "orchard"
+version = "0.1.0"
+description = "An on-device agentic workflow engine for macOS -- declarative YAML pipelines compiled to LangGraph, running entirely on Apple's on-device models (Foundation Models + MLX), no cloud calls"
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.10"
+authors = [{ name = "Rajan Sharma" }]
+dependencies = [
+    "langchain-apple-foundation-models",
+    "langgraph>=1.0",
+    "mlx-lm",
+    "pyyaml",
+    "jinja2",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=7.0"]
+
+[project.scripts]
+orchard = "orchard.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/orchard"]
