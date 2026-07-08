@@ -1,0 +1,38 @@
+name: support-triage
+description: >
+  A model routes a support message to billing or technical, then drafts
+  the reply -- all on the local mlx backend, no cloud calls.
+steps:
+  - id: classify
+    type: branch
+    backend: mlx
+    prompt: >
+      A customer wrote in: "My card was charged twice for the same order,
+      can someone fix this?"
+      Is this a billing issue or a technical issue? Reply with exactly one
+      word: billing or technical.
+    routes:
+      billing: billing_reply
+      technical: technical_reply
+    default: technical_reply
+
+  - id: billing_reply
+    type: llm
+    backend: mlx
+    prompt: >
+      Write a one-sentence first reply to a customer whose card was
+      charged twice, acknowledging the issue and confirming a refund is
+      being looked into.
+
+  - id: technical_reply
+    type: llm
+    backend: mlx
+    prompt: >
+      Write a one-sentence first reply to a customer reporting a technical
+      problem, acknowledging the issue and confirming an engineer is
+      looking into it.
+
+  - id: confirm
+    type: llm
+    backend: mlx
+    prompt: "Say 'reply drafted' and nothing else."

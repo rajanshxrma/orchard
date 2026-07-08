@@ -2,6 +2,8 @@
 
 An on-device agentic workflow engine for macOS. Declarative YAML pipelines, compiled to a [LangGraph](https://github.com/langchain-ai/langgraph) graph, running entirely on Apple's on-device models -- no cloud calls, no API key.
 
+![demo](assets/demo.gif)
+
 ```yaml
 name: file-summary-email
 steps:
