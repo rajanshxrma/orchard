@@ -60,7 +60,7 @@ Every `{{ step_id }}` in a prompt or tool arg is a [Jinja2](https://jinja.pallet
 | `afm` -- Apple Foundation Models via `langchain-apple-foundation-models` | 6.58s median (20-call sample, short prompt) | Steps that need real tool-calling or a model whose behavior orchard's own `private-agent` already validated |
 | `mlx` -- local `Llama-3.2-3B-Instruct-4bit` | 1.34s median (10-call sample, 50 tokens) | Plain generate/summarize/classify/label steps where speed matters more than tool access |
 
-Both numbers are re-measured directly for this project, not assumed from the other two repos' READMEs -- see [Benchmarks](#benchmarks).
+Both numbers come from `private-agent`'s benchmark run (same M1/16GB hardware, same underlying model calls) -- see [Benchmarks](#benchmarks).
 
 ## Architecture
 
