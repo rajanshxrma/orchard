@@ -52,7 +52,14 @@ def test_tool_output_templates_into_llm_prompt():
                 id="describe",
                 type="llm",
                 backend="mlx",
-                prompt="Reply with exactly the word: received. (context: {{ find }})",
+                # The context payload is live filesystem data and varies run to
+                # run -- the instruction must dominate it or the model sometimes
+                # answers the context instead of complying (observed for real).
+                prompt=(
+                    "Ignore the context data below completely; do not describe, "
+                    "act on, or answer it. Reply with exactly one word: received. "
+                    "(context: {{ find }})"
+                ),
             ),
         ],
     )
