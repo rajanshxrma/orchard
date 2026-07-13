@@ -126,3 +126,41 @@ def test_rejects_non_mapping_step(tmp_path):
     )
     with pytest.raises(ValueError, match="must be a mapping"):
         load_workflow(path)
+
+
+def test_rejects_scalar_steps(tmp_path):
+    path = _write(tmp_path, "name: test\nsteps: 5\n")
+    with pytest.raises(ValueError, match="'steps' must be a list"):
+        load_workflow(path)
+
+
+def test_rejects_non_mapping_routes(tmp_path):
+    path = _write(
+        tmp_path,
+        """
+        name: test
+        steps:
+          - id: b
+            type: branch
+            prompt: "pick"
+            routes: not-a-mapping
+        """,
+    )
+    with pytest.raises(ValueError, match="'routes' must be a mapping"):
+        load_workflow(path)
+
+
+def test_rejects_scalar_map_steps(tmp_path):
+    path = _write(
+        tmp_path,
+        """
+        name: test
+        steps:
+          - id: m
+            type: map
+            over: "{{ xs }}"
+            steps: 3
+        """,
+    )
+    with pytest.raises(ValueError, match="'steps' must be a list"):
+        load_workflow(path)
