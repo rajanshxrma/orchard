@@ -101,3 +101,28 @@ def test_rejects_branch_nested_inside_map(tmp_path):
     )
     with pytest.raises(ValueError, match="branch requires real graph conditional edges"):
         load_workflow(path)
+
+
+def test_rejects_empty_file(tmp_path):
+    path = _write(tmp_path, "")
+    with pytest.raises(ValueError, match="must be a YAML mapping"):
+        load_workflow(path)
+
+
+def test_rejects_non_mapping_document(tmp_path):
+    path = _write(tmp_path, "- just\n- a\n- list\n")
+    with pytest.raises(ValueError, match="must be a YAML mapping"):
+        load_workflow(path)
+
+
+def test_rejects_non_mapping_step(tmp_path):
+    path = _write(
+        tmp_path,
+        """
+        name: test
+        steps:
+          - just a string
+        """,
+    )
+    with pytest.raises(ValueError, match="must be a mapping"):
+        load_workflow(path)
