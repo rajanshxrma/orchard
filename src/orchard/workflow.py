@@ -77,6 +77,8 @@ def _parse_step(raw: dict[str, Any], where: str) -> Step:
             raise ValueError(f"Branch step '{step.id}' is missing required field 'prompt'")
         if "routes" not in raw or not raw["routes"]:
             raise ValueError(f"Branch step '{step.id}' is missing required field 'routes'")
+        if not isinstance(raw["routes"], dict):
+            raise ValueError(f"Branch step '{step.id}' field 'routes' must be a mapping of choice to step id")
         step.backend = raw.get("backend", "afm")
         step.prompt = raw["prompt"]
         step.instructions = raw.get("instructions")
@@ -88,6 +90,8 @@ def _parse_step(raw: dict[str, Any], where: str) -> Step:
             raise ValueError(f"Map step '{step.id}' is missing required field 'over'")
         if "steps" not in raw or not raw["steps"]:
             raise ValueError(f"Map step '{step.id}' is missing required field 'steps'")
+        if not isinstance(raw["steps"], list):
+            raise ValueError(f"Map step '{step.id}' field 'steps' must be a list")
         step.over = raw["over"]
         step.item_var = raw.get("item_var", "item")
         step.steps = [_parse_step(s, f"map step '{step.id}'") for s in raw["steps"]]
@@ -109,6 +113,8 @@ def load_workflow(path: str | Path) -> Workflow:
         raise ValueError("Workflow is missing required top-level field 'name'")
     if "steps" not in raw or not raw["steps"]:
         raise ValueError("Workflow is missing required top-level field 'steps'")
+    if not isinstance(raw["steps"], list):
+        raise ValueError("Workflow field 'steps' must be a list")
 
     steps = [_parse_step(s, "workflow") for s in raw["steps"]]
 
