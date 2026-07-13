@@ -46,6 +46,8 @@ class Workflow:
 
 
 def _parse_step(raw: dict[str, Any], where: str) -> Step:
+    if not isinstance(raw, dict):
+        raise ValueError(f"Step in {where} must be a mapping, got {type(raw).__name__}")
     if "id" not in raw:
         raise ValueError(f"Step in {where} is missing required field 'id'")
     if "type" not in raw:
@@ -101,6 +103,8 @@ def _parse_step(raw: dict[str, Any], where: str) -> Step:
 
 def load_workflow(path: str | Path) -> Workflow:
     raw = yaml.safe_load(Path(path).read_text())
+    if not isinstance(raw, dict):
+        raise ValueError("Workflow file must be a YAML mapping with top-level 'name' and 'steps'")
     if "name" not in raw:
         raise ValueError("Workflow is missing required top-level field 'name'")
     if "steps" not in raw or not raw["steps"]:
